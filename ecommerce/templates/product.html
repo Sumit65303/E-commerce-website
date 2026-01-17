@@ -1,0 +1,982 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Pandey Cold Drink{% endblock %}
+
+{% block content %}
+<div class="product-detail-container">
+    <div class="product-detail-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb">
+            <a href="{% url 'product_list' %}">Home</a> &gt;
+            <a href="#">Products</a> &gt;
+            <span>{{ product.name }}</span>
+        </div>
+        
+        <!-- Product Details Section -->
+        <div class="product-detail-card">
+            <div class="product-detail-grid">
+                <!-- Product Images Section -->
+                <div class="product-images-section">
+                    {% if product.image %}
+                    <div class="main-image">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainProductImage">
+                    </div>
+                    {% else %}
+                    <div class="main-image placeholder">
+                        <i class="fas fa-glass-whiskey"></i>
+                        <p>No image available</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Product Tags/Badges -->
+                    <div class="product-tags">
+                        {% if product.stock > 20 %}
+                        <span class="tag in-stock">In Stock</span>
+                        {% elif product.stock > 0 %}
+                        <span class="tag low-stock">Low Stock</span>
+                        {% else %}
+                        <span class="tag out-of-stock">Out of Stock</span>
+                        {% endif %}
+                        
+                        {% if product.price < 100 %}
+                        <span class="tag best-value">Best Value</span>
+                        {% elif product.price < 200 %}
+                        <span class="tag popular">Popular</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Product Info Section -->
+                <div class="product-info-section">
+                    <h1 class="product-title">{{ product.name }}</h1>
+                    
+                    <!-- Product Rating -->
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <span class="rating-text">4.2 (128 reviews)</span>
+                    </div>
+                    
+                    <!-- Product Price -->
+                    <div class="product-price-section">
+                        <span class="current-price">₹{{ product.price }}</span>
+                        {% if product.price > 150 %}
+                        <span class="original-price">₹{{ product.price|add:"50" }}</span>
+                        <span class="discount-badge">Save ₹50</span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Product Description -->
+                    <div class="product-description-section">
+                        <h3>Description</h3>
+                        <p>{{ product.description }}</p>
+                    </div>
+                    
+                    <!-- Stock Information -->
+                    <div class="stock-info">
+                        <div class="stock-label">Available Stock:</div>
+                        <div class="stock-value {% if product.stock > 20 %}in-stock{% elif product.stock > 0 %}low-stock{% else %}out-of-stock{% endif %}">
+                            {% if product.stock > 20 %}
+                            <i class="fas fa-check-circle"></i> {{ product.stock }} units available
+                            {% elif product.stock > 0 %}
+                            <i class="fas fa-exclamation-triangle"></i> Only {{ product.stock }} left!
+                            {% else %}
+                            <i class="fas fa-times-circle"></i> Currently unavailable
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Quantity Selector -->
+                    <div class="quantity-selector">
+                        <h3>Quantity</h3>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn minus" onclick="decreaseQuantity()">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" id="quantity" value="1" min="1" max="{{ product.stock }}" class="quantity-input">
+                            <button class="quantity-btn plus" onclick="increaseQuantity()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <span class="max-quantity">Max: {{ product.stock }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        {% if product.stock > 0 %}
+                        <button class="add-to-cart-btn" onclick="addToCart()">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                        <button class="buy-now-btn" onclick="buyNow()">
+                            <i class="fas fa-bolt"></i>
+                            Buy Now
+                        </button>
+                        {% else %}
+                        <button class="out-of-stock-btn" disabled>
+                            <i class="fas fa-bell"></i>
+                            Notify When Available
+                        </button>
+                        {% endif %}
+                        
+                        <button class="wishlist-btn" onclick="toggleWishlist()">
+                            <i class="far fa-heart"></i>
+                            Add to Wishlist
+                        </button>
+                    </div>
+                    
+                    <!-- Product Features -->
+                    <div class="product-features">
+                        <div class="feature">
+                            <i class="fas fa-shipping-fast"></i>
+                            <span>Free Delivery above ₹499</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-snowflake"></i>
+                            <span>Chill-Packed Delivery</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-undo"></i>
+                            <span>7-Day Return Policy</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Quality Guaranteed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Info Tabs -->
+            <div class="additional-info-tabs">
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="openTab('details')">Product Details</button>
+                    <button class="tab-btn" onclick="openTab('nutrition')">Nutrition Info</button>
+                    <button class="tab-btn" onclick="openTab('reviews')">Reviews (128)</button>
+                    <button class="tab-btn" onclick="openTab('shipping')">Shipping & Returns</button>
+                </div>
+                
+                <div class="tab-content" id="details-tab">
+                    <h3>About {{ product.name }}</h3>
+                    <p>{{ product.description }}</p>
+                    <div class="specifications">
+                        <div class="spec-row">
+                            <span class="spec-label">Category:</span>
+                            <span class="spec-value">Cold Drinks</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Volume:</span>
+                            <span class="spec-value">250ml / 500ml / 1L</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Shelf Life:</span>
+                            <span class="spec-value">6 months</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Storage:</span>
+                            <span class="spec-value">Store in cool, dry place</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="nutrition-tab" style="display:none;">
+                    <h3>Nutritional Information</h3>
+                    <div class="nutrition-table">
+                        <div class="nutrition-row">
+                            <span>Energy</span>
+                            <span>150 kcal</span>
+                        </div>
+                        <div class="nutrition-row">
+                            <span>Total Fat</span>
+                            <span>0g</span>
+                        </div>
+                        <div class="nutrition-row">
+                            <span>Sodium</span>
+                            <span>25mg</span>
+                        </div>
+                        <div class="nutrition-row">
+                            <span>Total Carbohydrates</span>
+                            <span>38g</span>
+                        </div>
+                        <div class="nutrition-row">
+                            <span>Sugars</span>
+                            <span>35g</span>
+                        </div>
+                        <div class="nutrition-row">
+                            <span>Protein</span>
+                            <span>0g</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="reviews-tab" style="display:none;">
+                    <h3>Customer Reviews</h3>
+                    <div class="review-summary">
+                        <div class="average-rating">
+                            <div class="avg-rating-number">4.2</div>
+                            <div class="avg-rating-stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <div class="total-reviews">Based on 128 reviews</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="shipping-tab" style="display:none;">
+                    <h3>Shipping & Returns</h3>
+                    <div class="shipping-info">
+                        <div class="shipping-item">
+                            <i class="fas fa-truck"></i>
+                            <div>
+                                <h4>Free Delivery</h4>
+                                <p>On orders above ₹499. Delivery within 2-3 business days.</p>
+                            </div>
+                        </div>
+                        <div class="shipping-item">
+                            <i class="fas fa-snowflake"></i>
+                            <div>
+                                <h4>Chill-Packed</h4>
+                                <p>All drinks are delivered in insulated packaging to maintain cool temperature.</p>
+                            </div>
+                        </div>
+                        <div class="shipping-item">
+                            <i class="fas fa-undo"></i>
+                            <div>
+                                <h4>Easy Returns</h4>
+                                <p>7-day return policy for damaged or defective products.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Products Section -->
+        <div class="related-products">
+            <h2>You Might Also Like</h2>
+            <div class="related-products-grid">
+                <!-- These would be populated from your view -->
+                <div class="related-product-card">
+                    <div class="related-product-image">
+                        <i class="fas fa-glass-whiskey"></i>
+                    </div>
+                    <h3>Cola Classic</h3>
+                    <p class="related-product-price">₹99</p>
+                </div>
+                <div class="related-product-card">
+                    <div class="related-product-image">
+                        <i class="fas fa-glass-whiskey"></i>
+                    </div>
+                    <h3>Orange Fizz</h3>
+                    <p class="related-product-price">₹89</p>
+                </div>
+                <div class="related-product-card">
+                    <div class="related-product-image">
+                        <i class="fas fa-glass-whiskey"></i>
+                    </div>
+                    <h3>Lemon Sparkle</h3>
+                    <p class="related-product-price">₹79</p>
+                </div>
+                <div class="related-product-card">
+                    <div class="related-product-image">
+                        <i class="fas fa-glass-whiskey"></i>
+                    </div>
+                    <h3>Energy Boost</h3>
+                    <p class="related-product-price">₹129</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Product Detail Styles */
+    .product-detail-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+    
+    .breadcrumb {
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: #666;
+    }
+    
+    .breadcrumb a {
+        color: #1a6bc4;
+        text-decoration: none;
+    }
+    
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    .product-detail-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 40px;
+    }
+    
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        padding: 30px;
+    }
+    
+    @media (max-width: 992px) {
+        .product-detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .product-images-section {
+        position: relative;
+    }
+    
+    .main-image {
+        height: 400px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f0f8ff, #e1f0ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+    
+    .main-image img {
+        max-width: 80%;
+        max-height: 80%;
+        object-fit: contain;
+    }
+    
+    .main-image.placeholder {
+        flex-direction: column;
+        color: #1a6bc4;
+    }
+    
+    .main-image.placeholder i {
+        font-size: 120px;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+    
+    .product-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .tag {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .tag.in-stock {
+        background-color: rgba(46, 213, 115, 0.1);
+        color: #2ed573;
+    }
+    
+    .tag.low-stock {
+        background-color: rgba(255, 165, 2, 0.1);
+        color: #ffa502;
+    }
+    
+    .tag.out-of-stock {
+        background-color: rgba(255, 71, 119, 0.1);
+        color: #ff4757;
+    }
+    
+    .tag.best-value {
+        background-color: rgba(26, 107, 196, 0.1);
+        color: #1a6bc4;
+    }
+    
+    .tag.popular {
+        background-color: rgba(155, 89, 182, 0.1);
+        color: #9b59b6;
+    }
+    
+    .product-title {
+        font-size: 32px;
+        color: #2f3542;
+        margin-bottom: 15px;
+        line-height: 1.2;
+    }
+    
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .stars {
+        color: #ffa502;
+    }
+    
+    .rating-text {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .product-price-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .current-price {
+        font-size: 36px;
+        font-weight: 800;
+        color: #1a6bc4;
+    }
+    
+    .original-price {
+        font-size: 24px;
+        color: #999;
+        text-decoration: line-through;
+    }
+    
+    .discount-badge {
+        background-color: #ff4757;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .product-description-section h3 {
+        font-size: 18px;
+        color: #2f3542;
+        margin-bottom: 10px;
+    }
+    
+    .product-description-section p {
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+    
+    .stock-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .stock-label {
+        font-weight: 600;
+        color: #2f3542;
+    }
+    
+    .stock-value {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+    }
+    
+    .stock-value.in-stock {
+        color: #2ed573;
+    }
+    
+    .stock-value.low-stock {
+        color: #ffa502;
+    }
+    
+    .stock-value.out-of-stock {
+        color: #ff4757;
+    }
+    
+    .quantity-selector h3 {
+        font-size: 18px;
+        color: #2f3542;
+        margin-bottom: 15px;
+    }
+    
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .quantity-btn {
+        width: 45px;
+        height: 45px;
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+    
+    .quantity-btn:hover {
+        border-color: #1a6bc4;
+        color: #1a6bc4;
+    }
+    
+    .quantity-input {
+        width: 70px;
+        height: 45px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        outline: none;
+    }
+    
+    .quantity-input:focus {
+        border-color: #1a6bc4;
+    }
+    
+    .max-quantity {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .add-to-cart-btn, .buy-now-btn, .out-of-stock-btn, .wishlist-btn {
+        padding: 16px 24px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s;
+        border: none;
+    }
+    
+    .add-to-cart-btn {
+        flex: 2;
+        background: linear-gradient(to right, #1a6bc4, #0cbaba);
+        color: white;
+    }
+    
+    .add-to-cart-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 15px rgba(26, 107, 196, 0.3);
+    }
+    
+    .buy-now-btn {
+        flex: 1;
+        background: linear-gradient(to right, #ff7f00, #ff5500);
+        color: white;
+    }
+    
+    .buy-now-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 15px rgba(255, 127, 0, 0.3);
+    }
+    
+    .out-of-stock-btn {
+        flex: 1;
+        background: #e0e0e0;
+        color: #666;
+        cursor: not-allowed;
+    }
+    
+    .wishlist-btn {
+        background: #f8f9fa;
+        color: #2f3542;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .wishlist-btn:hover {
+        background: #ff4757;
+        color: white;
+        border-color: #ff4757;
+    }
+    
+    .product-features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    @media (max-width: 576px) {
+        .product-features {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .feature i {
+        color: #1a6bc4;
+        font-size: 18px;
+    }
+    
+    .additional-info-tabs {
+        padding: 0 30px 30px;
+    }
+    
+    .tabs-header {
+        display: flex;
+        border-bottom: 2px solid #e0e0e0;
+        margin-bottom: 30px;
+    }
+    
+    .tab-btn {
+        padding: 15px 25px;
+        background: none;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        color: #666;
+        cursor: pointer;
+        position: relative;
+    }
+    
+    .tab-btn.active {
+        color: #1a6bc4;
+    }
+    
+    .tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: #1a6bc4;
+    }
+    
+    .tab-content h3 {
+        font-size: 24px;
+        color: #2f3542;
+        margin-bottom: 20px;
+    }
+    
+    .specifications {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .specifications {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .spec-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .spec-label {
+        font-weight: 600;
+        color: #2f3542;
+    }
+    
+    .spec-value {
+        color: #666;
+    }
+    
+    .nutrition-table {
+        max-width: 500px;
+    }
+    
+    .nutrition-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .review-summary {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .average-rating {
+        text-align: center;
+    }
+    
+    .avg-rating-number {
+        font-size: 48px;
+        font-weight: 800;
+        color: #2f3542;
+    }
+    
+    .avg-rating-stars {
+        color: #ffa502;
+        font-size: 20px;
+        margin: 5px 0;
+    }
+    
+    .shipping-item {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .shipping-item i {
+        color: #1a6bc4;
+        font-size: 24px;
+        margin-top: 5px;
+    }
+    
+    .shipping-item h4 {
+        color: #2f3542;
+        margin-bottom: 5px;
+    }
+    
+    .related-products {
+        margin-top: 50px;
+    }
+    
+    .related-products h2 {
+        font-size: 28px;
+        color: #2f3542;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .related-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .related-product-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    
+    .related-product-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .related-product-image {
+        height: 120px;
+        background: linear-gradient(135deg, #f0f8ff, #e1f0ff);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+    
+    .related-product-image i {
+        font-size: 50px;
+        color: #1a6bc4;
+        opacity: 0.7;
+    }
+    
+    .related-product-card h3 {
+        font-size: 18px;
+        color: #2f3542;
+        margin-bottom: 10px;
+    }
+    
+    .related-product-price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1a6bc4;
+    }
+</style>
+
+<script>
+    // Quantity Controls
+    function increaseQuantity() {
+        const input = document.getElementById('quantity');
+        const max = parseInt(input.max);
+        let current = parseInt(input.value);
+        
+        if (current < max) {
+            input.value = current + 1;
+        }
+    }
+    
+    function decreaseQuantity() {
+        const input = document.getElementById('quantity');
+        let current = parseInt(input.value);
+        
+        if (current > 1) {
+            input.value = current - 1;
+        }
+    }
+    
+    // Tab Switching
+    function openTab(tabName) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        
+        // Remove active class from all tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Show selected tab content
+        document.getElementById(tabName + '-tab').style.display = 'block';
+        
+        // Add active class to clicked tab button
+        event.currentTarget.classList.add('active');
+    }
+    
+    // Add to Cart Functionality
+    function addToCart() {
+        const quantity = document.getElementById('quantity').value;
+        const productName = "{{ product.name }}";
+        const productId = "{{ product.id }}";
+        
+        // Show loading state
+        const btn = document.querySelector('.add-to-cart-btn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        btn.disabled = true;
+        
+        // Simulate API call
+        setTimeout(() => {
+            // Success state
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            btn.style.background = 'linear-gradient(to right, #2ed573, #1dd1a1)';
+            
+            // Update cart count in header (if you have a cart count element)
+            const cartCount = document.querySelector('.cart-count');
+            if (cartCount) {
+                let currentCount = parseInt(cartCount.textContent);
+                cartCount.textContent = currentCount + parseInt(quantity);
+                
+                // Add animation
+                cartCount.style.animation = 'none';
+                setTimeout(() => {
+                    cartCount.style.animation = 'pulse 0.5s';
+                }, 10);
+            }
+            
+            // Reset button after 2 seconds
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+                btn.disabled = false;
+            }, 2000);
+            
+            console.log(`Added ${quantity} of ${productName} (ID: ${productId}) to cart`);
+        }, 800);
+    }
+    
+    // Buy Now Functionality
+    function buyNow() {
+        const quantity = document.getElementById('quantity').value;
+        const productId = "{{ product.id }}";
+        
+        // Redirect to checkout (you'll need to implement this)
+        window.location.href = `/checkout/?product=${productId}&quantity=${quantity}`;
+    }
+    
+    // Wishlist Toggle
+    function toggleWishlist() {
+        const btn = document.querySelector('.wishlist-btn');
+        const icon = btn.querySelector('i');
+        const productId = "{{ product.id }}";
+        
+        if (icon.classList.contains('far')) {
+            // Add to wishlist
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+            btn.style.background = '#ff4757';
+            btn.style.color = 'white';
+            btn.style.borderColor = '#ff4757';
+            
+            console.log(`Added product ${productId} to wishlist`);
+        } else {
+            // Remove from wishlist
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+            btn.style.background = '#f8f9fa';
+            btn.style.color = '#2f3542';
+            btn.style.borderColor = '#e0e0e0';
+            
+            console.log(`Removed product ${productId} from wishlist`);
+        }
+    }
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add CSS animation for cart count
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.3); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Validate quantity input
+        const quantityInput = document.getElementById('quantity');
+        quantityInput.addEventListener('change', function() {
+            let value = parseInt(this.value);
+            const max = parseInt(this.max);
+            
+            if (isNaN(value) || value < 1) {
+                this.value = 1;
+            } else if (value > max) {
+                this.value = max;
+            }
+        });
+    });
+</script>
+{% endblock %}

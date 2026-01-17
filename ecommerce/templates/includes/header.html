@@ -1,0 +1,67 @@
+<div class="header-container">
+        <!-- Promotional Bar -->
+            <div class="promo-bar">
+                        <div class="promo-text">
+                            🚚 Free delivery on orders above <span class="promo-highlight">₹499</span> | 🧊 Chill-packed drinks guaranteed
+                        </div>
+                <div class="user-actions">
+                            <div class="user-actions">
+                {% if user.is_authenticated %}
+                    <i class="fas fa-user-circle"> {{ user.username }}</i>
+                    <a href="{% url 'logout' %}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}">
+                        <i class="fas fa-user-circle"></i> Login
+                    </a>
+                {% endif %}
+            </div>
+                <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+            </div>
+        </div>
+        
+        <!-- Main Header -->
+        <header class="main-header">
+            <div class="logo-container">
+                <div class="logo-circle">
+                    <i class="fas fa-glass-whiskey logo-icon"></i>
+                </div>
+                <div class="logo-text">
+                    <div class="logo-title">PANDEY COLD DRINK</div>
+                    <div class="logo-subtitle">REFRESHINGLY YOURS</div>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <div class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            
+            <!-- Navigation -->
+            <nav>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="{% url 'product_list' %}">Home</a></li>
+                    <li><a href="#">Soft Drinks</a></li>
+                    <li><a href="#">Juices</a></li>
+                    <li><a href="#">Energy Drinks</a></li>
+                    <li><a href="#">Seasonal</a></li>
+                    <li><a href="#">Deals</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Header Actions -->
+            <div class="header-actions">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" placeholder="Search drinks...">
+                </div>
+                <div class="cart-icon" id="cartBtn">
+                    <a href="{% url 'cart-details' %}">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">{{ cart_count }}</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+    </div>

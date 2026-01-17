@@ -1,0 +1,1417 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Pandey Cold Drink{% endblock %}
+
+{% block content %}
+<style>
+    /* Base Styles */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #fafafc 0%, #edebf0 100%);
+        min-height: 100vh;
+    }
+    
+    /* Alert Styles */
+    .alert-messages {
+        margin-bottom: 20px;
+    }
+    
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+    }
+    
+    .alert-error {
+        background: #ffebee;
+        color: #ff4757;
+        border: 1px solid #ffcdd2;
+    }
+    
+    .alert-success {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border: 1px solid #c8e6c9;
+    }
+    
+    .alert-warning {
+        background: #fff3e0;
+        color: #ef6c00;
+        border: 1px solid #ffcc80;
+    }
+    
+    .alert i {
+        font-size: 16px;
+    }
+    
+    /* Main Container */
+    .auth-container {
+        min-height: 100vh;
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .auth-wrapper {
+        width: 100%;
+        max-width: 1200px;
+    }
+    
+    /* Card Layout */
+    .auth-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        display: flex;
+        min-height: 700px;
+        transition: transform 0.3s ease;
+    }
+    
+    .auth-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    /* Left Panel */
+    .auth-left-panel {
+        flex: 1;
+        background: linear-gradient(135deg, #4a90e2 0%, #5c5ce0 100%);
+        color: white;
+        padding: 50px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+    
+    .auth-logo-circle {
+        width: 80px;
+        height: 80px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 32px;
+        transition: transform 0.3s ease;
+    }
+    
+    .auth-logo-circle:hover {
+        transform: scale(1.1);
+    }
+    
+    .auth-logo h2 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+    
+    .auth-logo p {
+        font-size: 16px;
+        opacity: 0.9;
+    }
+    
+    .auth-benefits {
+        margin-bottom: 40px;
+    }
+    
+    .auth-benefits h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        font-size: 20px;
+        font-weight: 600;
+    }
+    
+    .benefits-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .benefits-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        font-size: 16px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .benefits-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .benefits-list i {
+        color: #4cd964;
+        font-size: 14px;
+    }
+    
+    /* Testimonial */
+    .auth-testimonial {
+        background: rgba(255,255,255,0.1);
+        padding: 25px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .testimonial-content {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    
+    .testimonial-content i {
+        font-size: 24px;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .testimonial-content p {
+        font-style: italic;
+        line-height: 1.6;
+        font-size: 16px;
+    }
+    
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    
+    .author-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .author-info strong {
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .author-info span {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+    
+    /* Right Panel */
+    .auth-right-panel {
+        flex: 1.2;
+        padding: 50px 60px;
+        overflow-y: auto;
+        background: #f8f9fa;
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .auth-header h1 {
+        font-size: 32px;
+        color: #333;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+    
+    .auth-header p {
+        color: #666;
+        font-size: 16px;
+        opacity: 0.8;
+    }
+    
+    /* Form Styles */
+    .auth-form {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .form-row .form-group {
+        flex: 1;
+        margin-bottom: 0;
+    }
+    
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+    
+    .input-with-icon {
+        position: relative;
+    }
+    
+    .input-with-icon input,
+    .input-with-icon textarea {
+        width: 100%;
+        padding: 14px 45px 14px 45px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s;
+        background: white;
+        font-family: inherit;
+    }
+    
+    .input-with-icon textarea {
+        resize: vertical;
+        min-height: 80px;
+        padding-top: 15px;
+    }
+    
+    .input-with-icon input:focus,
+    .input-with-icon textarea:focus {
+        outline: none;
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 3px rgba(74,144,226,0.1);
+    }
+    
+    .input-with-icon input:valid:not(:focus):not(:placeholder-shown),
+    .input-with-icon textarea:valid:not(:focus):not(:placeholder-shown) {
+        border-color: #27ae60;
+    }
+    
+    .input-with-icon input:invalid:not(:focus):not(:placeholder-shown),
+    .input-with-icon textarea:invalid:not(:focus):not(:placeholder-shown) {
+        border-color: #e74c3c;
+    }
+    
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .input-with-icon textarea + .input-icon {
+        top: 20px;
+        transform: none;
+    }
+    
+    .toggle-password {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #999;
+        cursor: pointer;
+        padding: 5px;
+        font-size: 16px;
+        transition: color 0.3s;
+    }
+    
+    .toggle-password:hover {
+        color: #4a90e2;
+    }
+    
+    .input-hint {
+        font-size: 12px;
+        color: #777;
+        margin-top: 6px;
+        line-height: 1.4;
+    }
+    
+    /* Password Requirements */
+    .password-requirements {
+        margin-top: 10px;
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .requirement {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #777;
+        margin-bottom: 5px;
+        transition: all 0.3s;
+    }
+    
+    .requirement:last-child {
+        margin-bottom: 0;
+    }
+    
+    .requirement i {
+        font-size: 10px;
+        transition: all 0.3s;
+    }
+    
+    .requirement.valid {
+        color: #27ae60;
+    }
+    
+    .requirement.valid i {
+        color: #27ae60;
+    }
+    
+    .requirement.invalid {
+        color: #e74c3c;
+    }
+    
+    .requirement.invalid i {
+        color: #e74c3c;
+    }
+    
+    .password-match {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #777;
+        margin-top: 6px;
+        opacity: 0;
+        transition: opacity 0.3s, color 0.3s;
+    }
+    
+    .password-match.visible {
+        opacity: 1;
+        color: #27ae60;
+    }
+    
+    /* Checkbox Styles */
+    .terms-group {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .checkbox-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #333;
+    }
+    
+    .checkbox-label input {
+        display: none;
+    }
+    
+    .checkmark {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ddd;
+        border-radius: 4px;
+        display: inline-block;
+        position: relative;
+        transition: all 0.3s;
+        flex-shrink: 0;
+        margin-top: 2px;
+        background: white;
+    }
+    
+    .checkbox-label:hover .checkmark {
+        border-color: #4a90e2;
+    }
+    
+    .checkbox-label input:checked ~ .checkmark {
+        background: #4a90e2;
+        border-color: #4a90e2;
+    }
+    
+    .checkbox-label input:checked ~ .checkmark::after {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 2px;
+        width: 6px;
+        height: 10px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+    
+    .terms-link {
+        color: #4a90e2;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s;
+    }
+    
+    .terms-link:hover {
+        color: #357abd;
+        text-decoration: underline;
+    }
+    
+    /* Button Styles */
+    .auth-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #4a90e2 0%, #5c5ce0 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+        letter-spacing: 0.5px;
+    }
+    
+    .auth-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(74,144,226,0.3);
+    }
+    
+    .auth-btn:active:not(:disabled) {
+        transform: translateY(0);
+    }
+    
+    .auth-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    .btn-loader {
+        display: none;
+    }
+    
+    /* Social Login */
+    .social-login {
+        margin-top: 30px;
+        text-align: center;
+    }
+    
+    .social-login p {
+        color: #666;
+        margin-bottom: 15px;
+        position: relative;
+        font-size: 14px;
+    }
+    
+    .social-login p::before,
+    .social-login p::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: 30%;
+        height: 1px;
+        background: #e0e0e0;
+    }
+    
+    .social-login p::before {
+        left: 0;
+    }
+    
+    .social-login p::after {
+        right: 0;
+    }
+    
+    .social-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+    
+    .social-btn {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        background: white;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .social-btn.google:hover {
+        background: #f8f8f8;
+        border-color: #db4437;
+        color: #db4437;
+    }
+    
+    .social-btn.facebook:hover {
+        background: #f8f8f8;
+        border-color: #4267B2;
+        color: #4267B2;
+    }
+    
+    /* Footer */
+    .auth-footer {
+        margin-top: 30px;
+        text-align: center;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .auth-footer p {
+        color: #666;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .auth-link {
+        color: #4a90e2;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s;
+    }
+    
+    .auth-link:hover {
+        color: #357abd;
+        text-decoration: underline;
+    }
+    
+    .auth-note {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #27ae60;
+        margin-top: 15px;
+    }
+    
+    .auth-note i {
+        font-size: 16px;
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .modal.active {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        background: linear-gradient(135deg, #4a90e2 0%, #5c5ce0 100%);
+        color: white;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .modal-header h3 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+    }
+    
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: white;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.8;
+        transition: opacity 0.3s;
+    }
+    
+    .modal-close:hover {
+        opacity: 1;
+    }
+    
+    .modal-body {
+        padding: 25px;
+    }
+    
+    .modal-body h4 {
+        color: #333;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .modal-body h4:first-child {
+        margin-top: 0;
+    }
+    
+    .modal-body p {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .auth-card {
+            flex-direction: column;
+            min-height: auto;
+        }
+        
+        .auth-left-panel {
+            padding: 40px 30px;
+            order: 2;
+        }
+        
+        .auth-right-panel {
+            padding: 40px 30px;
+            order: 1;
+        }
+        
+        .auth-header h1 {
+            font-size: 28px;
+        }
+        
+        .benefits-list li {
+            font-size: 15px;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .auth-container {
+            padding: 20px 15px;
+        }
+        
+        .form-row {
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .social-buttons {
+            flex-direction: column;
+        }
+        
+        .auth-logo h2 {
+            font-size: 24px;
+        }
+        
+        .auth-header h1 {
+            font-size: 26px;
+        }
+        
+        .auth-left-panel,
+        .auth-right-panel {
+            padding: 30px 20px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .auth-card {
+            border-radius: 15px;
+        }
+        
+        .auth-logo h2 {
+            font-size: 22px;
+        }
+        
+        .auth-header h1 {
+            font-size: 24px;
+        }
+        
+        .auth-btn {
+            padding: 14px;
+            font-size: 16px;
+        }
+        
+        .input-with-icon input,
+        .input-with-icon textarea {
+            padding: 12px 40px 12px 40px;
+            font-size: 14px;
+        }
+        
+        .modal-content {
+            width: 95%;
+            max-height: 90vh;
+        }
+    }
+    
+    /* Custom Validation States */
+    input.valid,
+    textarea.valid {
+        border-color: #27ae60 !important;
+    }
+    
+    input.invalid,
+    textarea.invalid {
+        border-color: #e74c3c !important;
+    }
+    
+    /* Loading Animation */
+    .fa-spinner {
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Placeholder Styling */
+    ::placeholder {
+        color: #999;
+        opacity: 0.7;
+    }
+    
+    /* Focus Outline Removal for Better UX */
+    input:focus,
+    textarea:focus,
+    button:focus {
+        outline: none;
+    }
+    
+    /* Better Touch Targets on Mobile */
+    @media (hover: none) and (pointer: coarse) {
+        .auth-btn,
+        .social-btn,
+        .toggle-password,
+        .terms-link {
+            min-height: 44px;
+        }
+        
+        input,
+        textarea {
+            font-size: 16px !important; /* Prevents iOS zoom */
+        }
+    }
+</style>
+
+
+<div class="auth-container">
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <!-- Left Decorative Panel -->
+            <div class="auth-left-panel">
+                <div class="auth-logo">
+                    <div class="auth-logo-circle">
+                        <i class="fas fa-glass-whiskey"></i>
+                    </div>
+                    <h2>PANDEY COLD DRINK</h2>
+                    <p>Join Our Refreshing Community</p>
+                </div>
+                
+                <div class="auth-benefits">
+                    <h3><i class="fas fa-gift"></i> Member Benefits</h3>
+                    <ul class="benefits-list">
+                        <li><i class="fas fa-check-circle"></i> Exclusive discounts & offers</li>
+                        <li><i class="fas fa-check-circle"></i> Faster checkout process</li>
+                        <li><i class="fas fa-check-circle"></i> Order tracking & history</li>
+                        <li><i class="fas fa-check-circle"></i> Personalized recommendations</li>
+                        <li><i class="fas fa-check-circle"></i> Early access to new products</li>
+                    </ul>
+                </div>
+                
+                <div class="auth-testimonial">
+                    <div class="testimonial-content">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Best cold drink delivery service! Always fresh and perfectly chilled."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="author-info">
+                            <strong>Rajesh Kumar</strong>
+                            <span>Happy Customer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Form Panel -->
+            <div class="auth-right-panel">
+                <div class="auth-header">
+                    <h1>Create Account</h1>
+                    <p>Join us for the best cold drink experience</p>
+                </div>
+                
+                <form method="post" class="auth-form" id="registerForm">
+                    {% csrf_token %}
+                    
+                    <!-- Display any error messages -->
+                    {% if messages %}
+                    <div class="alert-messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Username Field -->
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="fas fa-user"></i> Username *
+                        </label>
+                        <div class="input-with-icon">
+                            <input type="text" name="username" id="username" 
+                                   placeholder="Choose a username" 
+                                   required
+                                   minlength="3"
+                                   maxlength="30"
+                                   pattern="[a-zA-Z0-9@.+-_]+"
+                                   title="Letters, numbers and @/./+/-/_ only">
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+                        <div class="input-hint">3-30 characters. Letters, numbers and @/./+/-/_ only.</div>
+                    </div>
+                    
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i> Email Address *
+                        </label>
+                        <div class="input-with-icon">
+                            <input type="email" name="email" id="email" 
+                                   placeholder="Enter your email" 
+                                   required>
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+                        <div class="input-hint">We'll never share your email with anyone else.</div>
+                    </div>
+                    
+                    <!-- First Name & Last Name -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name">
+                                <i class="fas fa-user-tag"></i> First Name
+                            </label>
+                            <div class="input-with-icon">
+                                <input type="text" name="first_name" id="first_name" 
+                                       placeholder="First name">
+                                <i class="fas fa-user-tag input-icon"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="last_name">
+                                <i class="fas fa-user-tag"></i> Last Name
+                            </label>
+                            <div class="input-with-icon">
+                                <input type="text" name="last_name" id="last_name" 
+                                       placeholder="Last name">
+                                <i class="fas fa-user-tag input-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Password Fields -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password1">
+                                <i class="fas fa-lock"></i> Password *
+                            </label>
+                            <div class="input-with-icon">
+                                <input type="password" name="password1" id="password1" 
+                                       placeholder="Create a password" 
+                                       required
+                                       minlength="8">
+                                <i class="fas fa-lock input-icon"></i>
+                                <button type="button" class="toggle-password" onclick="togglePassword('password1')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Password Requirements -->
+                            <div class="password-requirements">
+                                <div class="requirement" id="req-length">
+                                    <i class="fas fa-circle"></i>
+                                    <span>At least 8 characters</span>
+                                </div>
+                                <div class="requirement" id="req-uppercase">
+                                    <i class="fas fa-circle"></i>
+                                    <span>One uppercase letter</span>
+                                </div>
+                                <div class="requirement" id="req-number">
+                                    <i class="fas fa-circle"></i>
+                                    <span>One number</span>
+                                </div>
+                                <div class="requirement" id="req-special">
+                                    <i class="fas fa-circle"></i>
+                                    <span>One special character</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password2">
+                                <i class="fas fa-lock"></i> Confirm Password *
+                            </label>
+                            <div class="input-with-icon">
+                                <input type="password" name="password2" id="password2" 
+                                       placeholder="Confirm password" 
+                                       required>
+                                <i class="fas fa-lock input-icon"></i>
+                                <button type="button" class="toggle-password" onclick="togglePassword('password2')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-match" id="passwordMatch">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Passwords match</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Phone Number Field -->
+                    <div class="form-group">
+                        <label for="phone_number">
+                            <i class="fas fa-phone"></i> Phone Number *
+                        </label>
+                        <div class="input-with-icon">
+                            <input type="tel" name="phone_number" id="phone_number" 
+                                   placeholder="Enter your phone number"
+                                   required
+                                   pattern="[0-9]{10}"
+                                   title="Please enter a valid 10-digit phone number">
+                            <i class="fas fa-phone input-icon"></i>
+                        </div>
+                        <div class="input-hint">10-digit phone number for delivery updates</div>
+                    </div>
+                    
+                    <!-- Address Field -->
+                    <div class="form-group">
+                        <label for="address">
+                            <i class="fas fa-home"></i> Delivery Address *
+                        </label>
+                        <div class="input-with-icon">
+                            <textarea name="address" id="address" 
+                                      placeholder="Enter your delivery address"
+                                      rows="3"
+                                      required></textarea>
+                            <i class="fas fa-home input-icon"></i>
+                        </div>
+                        <div class="input-hint">Full address including street, city, and PIN code</div>
+                    </div>
+                    
+                    <!-- Terms and Conditions -->
+                    <div class="form-group terms-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="terms" id="terms" required>
+                            <span class="checkmark"></span>
+                            I agree to the 
+                            <a href="#" class="terms-link" onclick="showTermsModal()">Terms & Conditions</a> and 
+                            <a href="#" class="terms-link" onclick="showPrivacyModal()">Privacy Policy</a>
+                        </label>
+                    </div>
+                    
+                    <!-- Newsletter Subscription -->
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="newsletter" id="newsletter" checked>
+                            <span class="checkmark"></span>
+                            Subscribe to our newsletter for exclusive offers and updates
+                        </label>
+                        <div class="input-hint">Get 10% off your first order when you subscribe!</div>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn" id="submitBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Create Account
+                        <span class="btn-loader" style="display:none;">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </span>
+                    </button>
+                    
+                    <div class="social-login">
+                        <p>Or sign up with</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn google" onclick="socialLogin('google')">
+                                <i class="fab fa-google"></i>
+                                Google
+                            </button>
+                            <button type="button" class="social-btn facebook" onclick="socialLogin('facebook')">
+                                <i class="fab fa-facebook-f"></i>
+                                Facebook
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? 
+                            <a href="{% url 'login' %}" class="auth-link">Sign In</a>
+                        </p>
+                        <p class="auth-note">
+                            <i class="fas fa-shield-alt"></i>
+                            Your data is securely encrypted
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal" id="termsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Terms & Conditions</h3>
+            <button class="modal-close" onclick="closeModal('termsModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>1. Acceptance of Terms</h4>
+            <p>By creating an account with Pandey Cold Drink, you agree to these terms and conditions.</p>
+            
+            <h4>2. Account Registration</h4>
+            <p>You must provide accurate and complete information during registration. You are responsible for maintaining the confidentiality of your account credentials.</p>
+            
+            <h4>3. Ordering and Delivery</h4>
+            <p>All orders are subject to availability. Delivery times are estimates and may vary based on location and other factors.</p>
+            
+            <h4>4. Privacy</h4>
+            <p>Your personal information will be handled in accordance with our Privacy Policy.</p>
+            
+            <h4>5. Changes to Terms</h4>
+            <p>We reserve the right to modify these terms at any time. Continued use of our services constitutes acceptance of modified terms.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal" id="privacyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Privacy Policy</h3>
+            <button class="modal-close" onclick="closeModal('privacyModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>1. Information We Collect</h4>
+            <p>We collect information you provide during registration, ordering, and when you contact us.</p>
+            
+            <h4>2. How We Use Your Information</h4>
+            <p>Your information is used to process orders, improve our services, and communicate with you about offers and updates.</p>
+            
+            <h4>3. Data Security</h4>
+            <p>We implement security measures to protect your personal information from unauthorized access.</p>
+            
+            <h4>4. Third-Party Services</h4>
+            <p>We may use third-party services for payment processing and delivery. These services have their own privacy policies.</p>
+            
+            <h4>5. Your Rights</h4>
+            <p>You have the right to access, correct, or delete your personal information at any time.</p>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const input = document.getElementById(fieldId);
+        const toggleBtn = event.currentTarget;
+        const icon = toggleBtn.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+    
+    // Password validation
+    document.getElementById('password1').addEventListener('input', function() {
+        const password = this.value;
+        
+        // Check length
+        const lengthReq = document.getElementById('req-length');
+        if (password.length >= 8) {
+            lengthReq.classList.add('valid');
+            lengthReq.classList.remove('invalid');
+        } else {
+            lengthReq.classList.remove('valid');
+            lengthReq.classList.add('invalid');
+        }
+        
+        // Check uppercase
+        const upperReq = document.getElementById('req-uppercase');
+        if (/[A-Z]/.test(password)) {
+            upperReq.classList.add('valid');
+            upperReq.classList.remove('invalid');
+        } else {
+            upperReq.classList.remove('valid');
+            upperReq.classList.add('invalid');
+        }
+        
+        // Check number
+        const numberReq = document.getElementById('req-number');
+        if (/[0-9]/.test(password)) {
+            numberReq.classList.add('valid');
+            numberReq.classList.remove('invalid');
+        } else {
+            numberReq.classList.remove('valid');
+            numberReq.classList.add('invalid');
+        }
+        
+        // Check special character
+        const specialReq = document.getElementById('req-special');
+        if (/[^A-Za-z0-9]/.test(password)) {
+            specialReq.classList.add('valid');
+            specialReq.classList.remove('invalid');
+        } else {
+            specialReq.classList.remove('valid');
+            specialReq.classList.add('invalid');
+        }
+        
+        // Check password match
+        checkPasswordMatch();
+    });
+    
+    // Password match checker
+    document.getElementById('password2').addEventListener('input', checkPasswordMatch);
+    
+    function checkPasswordMatch() {
+        const password1 = document.getElementById('password1').value;
+        const password2 = document.getElementById('password2').value;
+        const matchElement = document.getElementById('passwordMatch');
+        
+        if (password2.length === 0) {
+            matchElement.classList.remove('visible');
+            return;
+        }
+        
+        if (password1 === password2 && password1.length > 0) {
+            matchElement.classList.add('visible');
+        } else {
+            matchElement.classList.remove('visible');
+        }
+    }
+    
+    // Username validation
+    document.getElementById('username').addEventListener('input', function() {
+        const username = this.value;
+        const usernameRegex = /^[a-zA-Z0-9@.+-_]{3,30}$/;
+        
+        if (username.length === 0) {
+            this.classList.remove('valid', 'invalid');
+            return;
+        }
+
+        if (usernameRegex.test(username)) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+        } else {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+        }
+    });
+    
+    // Email validation
+    document.getElementById('email').addEventListener('input', function() {
+        const email = this.value;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (email.length === 0) {
+            this.classList.remove('valid', 'invalid');
+            return;
+        }
+        
+        if (emailRegex.test(email)) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+        } else {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+        }
+    });
+    
+    // Phone validation
+    document.getElementById('phone_number').addEventListener('input', function() {
+        const phone = this.value;
+        const phoneRegex = /^[0-9]{10}$/;
+        
+        if (phone.length === 0) {
+            this.classList.remove('valid', 'invalid');
+            return;
+        }
+        
+        if (phoneRegex.test(phone)) {
+            this.classList.add('valid');
+            this.classList.remove('invalid');
+        } else {
+            this.classList.add('invalid');
+            this.classList.remove('valid');
+        }
+    });
+    
+    // Form submission
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Validate terms agreement
+        const termsCheckbox = document.getElementById('terms');
+        if (!termsCheckbox.checked) {
+            alert('Please agree to the Terms & Conditions and Privacy Policy');
+            return;
+        }
+        
+        // Validate passwords match
+        const password1 = document.getElementById('password1').value;
+        const password2 = document.getElementById('password2').value;
+        if (password1 !== password2) {
+            alert('Passwords do not match!');
+            return;
+        }
+        
+        // Validate password strength
+        const requirements = document.querySelectorAll('.requirement.valid');
+        if (requirements.length < 3) {
+            alert('Please create a stronger password that meets at least 3 requirements');
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = document.getElementById('submitBtn');
+        const loader = submitBtn.querySelector('.btn-loader');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.disabled = true;
+        loader.style.display = 'inline-block';
+        submitBtn.style.opacity = '0.8';
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+        
+        // Submit form via AJAX or regular POST
+        this.submit();
+    });
+    
+    // Social login
+    function socialLogin(provider) {
+        alert(`${provider} sign up integration would be implemented here`);
+    }
+    
+    // Modal functions
+    function showTermsModal() {
+        document.getElementById('termsModal').classList.add('active');
+    }
+    
+    function showPrivacyModal() {
+        document.getElementById('privacyModal').classList.add('active');
+    }
+    
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.classList.remove('active');
+        }
+    }
+    
+    // Form auto-focus
+    document.addEventListener('DOMContentLoaded', function() {
+        const usernameInput = document.getElementById('username');
+        if (usernameInput) {
+            usernameInput.focus();
+        }
+    });
+</script>
+{% endblock %}
